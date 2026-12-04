@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phong vs PBR comparison</title>
+  </head>
+  <body>
+    <a id="to-main" href="./index.html">← Back to the explorer</a>
+
+    <div id="divider"></div>
+    <div class="cmp-label" id="lblL">Our Phong / Blinn-Phong<br /><small>own GLSL shader</small></div>
+    <div class="cmp-label" id="lblR">Three.js MeshStandardMaterial<br /><small>physically based (PBR)</small></div>
+
+    <div id="cmp-info">
+      <div class="cmp-title">▲ What is different, and why (click to open)</div>
+      <div class="cmp-body">
+        <h4>1. Two different kinds of model</h4>
+        <p>
+          <b>Phong</b> is an empirical model: ambient + diffuse (Lambert, N·L) + specular ((R·V)ⁿ). It was designed to
+          <i>look</i> right, and every number (ka, kd, ks, n) is set by hand.
+          <b>MeshStandardMaterial</b> is physically based: Lambert diffuse plus a microfacet specular
+          (GGX distribution, Smith geometry term and Schlick Fresnel), built to behave like real light on real surfaces.
+        </p>
+
+        <h4>2. Different material controls</h4>
+        <p>
+          Ours: colour, ka, kd, ks, shininess n (and our "metal tint" trick). PBR: colour, <b>roughness</b> and
+          <b>metalness</b>. Roughness is roughly the opposite of shininess: low roughness gives a small sharp highlight,
+          like a high n. Metalness removes the diffuse part and tints the reflection with the material colour, which is
+          what our metal tint imitates.
+        </p>
+
+        <h4>3. Fresnel</h4>
+        <p>
+          Real surfaces reflect more at grazing angles. PBR includes this, so look at the floor far from the camera:
+          the PBR side shows a sheen at shallow angles that Phong never produces.
+        </p>
+
+        <h4>4. Light units and falloff</h4>
+        <p>
+          Our lights fall off with 1/(c + l·d + q·d²), which an artist can tweak. PBR lights use physical units and true
+          inverse-square falloff. The two do not share a scale, so the PBR lights are multiplied by calibration constants
+          to start out roughly similar. The "PBR light brightness" slider lets you adjust them.
+        </p>
+
+        <h4>5. Ambient light and environment</h4>
+        <p>
+          Phong adds a constant ambient term (ka). PBR has no such constant: the surroundings light the object.
+          Switch on "environment light" and watch the metal sphere change completely. Without surroundings to reflect,
+          a metal looks almost black except for the highlights.
+        </p>
+
+        <h4>6. Colour space</h4>
+        <p>
+          Three.js converts the PBR result from linear light to sRGB before showing it, and our shader writes its numbers
+          straight to the screen. That alone makes mid-tones look different on the two sides.
+        </p>
+
+        <h4>Which should you use?</h4>
+        <p>
+          Phong is cheap, easy to explain and easy to tune, which is why this app is built on it. PBR costs more but looks
+          consistent under any lighting, which is why modern engines use it.
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/compare.js"></script>
+  </body>
+</html>
